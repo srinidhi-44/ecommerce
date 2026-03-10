@@ -6,6 +6,7 @@ import com.example.ecommerce.repository.CustomerRepository;
 import com.example.ecommerce.repository.UserRepository;
 import com.example.ecommerce.exception.ResourceNotFoundException;
 import com.example.ecommerce.exception.DuplicateResourceException;
+import com.example.ecommerce.dto.UserDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,9 +101,114 @@ public class CustomerService {
         customerRepository.delete(customer);
     }
 
-    public void deactivateCustomer(Long id) {
-        Customer customer = getCustomerById(id);
-        customer.setActive(false);
-        customerRepository.save(customer);
-    }
-}
+    
+
+        public void deactivateCustomer(Long id) {
+
+            Customer customer = getCustomerById(id);
+
+            customer.setActive(false);
+
+            customerRepository.save(customer);
+
+        }
+
+    
+
+        public List<UserDto> getAllUsers() {
+
+            return customerRepository.findAll().stream().map(customer -> {
+
+                UserDto userDto = new UserDto();
+
+                userDto.setId(customer.getId());
+
+                userDto.setUsername(customer.getUser().getUsername());
+
+                userDto.setEmail(customer.getUser().getEmail());
+
+                userDto.setFirstName(customer.getFirstName());
+
+                userDto.setLastName(customer.getLastName());
+
+                userDto.setPhone(customer.getPhone());
+
+                userDto.setAddress(customer.getAddress());
+
+                return userDto;
+
+                    }).toList();
+
+                }
+
+            
+
+                public UserDto updateUser(Long id, UserDto userDto) {
+
+                    Customer customer = getCustomerById(id);
+
+                    if (userDto.getFirstName() != null) {
+
+                        customer.setFirstName(userDto.getFirstName());
+
+                    }
+
+                    if (userDto.getLastName() != null) {
+
+                        customer.setLastName(userDto.getLastName());
+
+                    }
+
+                    if (userDto.getPhone() != null) {
+
+                        customer.setPhone(userDto.getPhone());
+
+                    }
+
+                    if (userDto.getAddress() != null) {
+
+                        customer.setAddress(userDto.getAddress());
+
+                    }
+
+            
+
+                    User user = customer.getUser();
+
+                    if (userDto.getUsername() != null) {
+
+                        user.setUsername(userDto.getUsername());
+
+                    }
+
+                    if (userDto.getEmail() != null) {
+
+                        user.setEmail(userDto.getEmail());
+
+                    }
+
+                    userRepository.save(user);
+
+                            customerRepository.save(customer);
+
+                            return userDto;
+
+                        }
+
+                    
+
+                        public void deleteUser(Long id) {
+
+                            Customer customer = getCustomerById(id);
+
+                            User user = customer.getUser();
+
+                            customerRepository.delete(customer);
+
+                            userRepository.delete(user);
+
+                        }
+
+                    }
+
+    

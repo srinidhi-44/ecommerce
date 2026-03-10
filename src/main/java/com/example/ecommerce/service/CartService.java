@@ -79,4 +79,9 @@ public class CartService {
     public void clearCart(Customer customer) {
         cartItemRepository.deleteByCustomer(customer);
     }
+
+    public CartItem getCartItemById(Long cartItemId) {
+        return cartItemRepository.findById(cartItemId)
+            .orElseThrow(() -> new ResourceNotFoundException("Cart item not found"));
+    }
 }

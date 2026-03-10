@@ -1,5 +1,8 @@
 package com.example.ecommerce.controller;
 
+import com.example.ecommerce.dto.LoginRequestDto;
+import com.example.ecommerce.dto.RegisterRequestDto;
+import jakarta.validation.Valid;
 import com.example.ecommerce.dto.CustomerRegistrationRequest;
 import com.example.ecommerce.model.Customer;
 import com.example.ecommerce.model.User;
@@ -17,20 +20,21 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
+    // API 1: PUBLIC - Register new user
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> registerCustomer(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<Map<String, Object>> registerCustomer(@Valid @RequestBody RegisterRequestDto payload) {
         
         User user = new User();
-        user.setUsername(payload.get("username"));
-        user.setPassword(payload.get("password"));
-        user.setEmail(payload.get("email"));
+        user.setUsername(payload.getUsername());
+        user.setPassword(payload.getPassword());
+        user.setEmail(payload.getEmail());
         user.setRole("ROLE_USER");
 
         Customer customer = new Customer();
-        customer.setFirstName(payload.get("firstName"));
-        customer.setLastName(payload.get("lastName"));
-        customer.setPhone(payload.get("phone"));
-        customer.setAddress(payload.get("address"));
+        customer.setFirstName(payload.getFirstName());
+        customer.setLastName(payload.getLastName());
+        customer.setPhone(payload.getPhone());
+        customer.setAddress(payload.getAddress());
         
         CustomerRegistrationRequest request = new CustomerRegistrationRequest();
         request.setUser(user);
@@ -41,34 +45,11 @@ public class AuthController {
             .body(Map.of("message", "Customer registered successfully", "data", registeredCustomer));
     }
 
-    @PostMapping("/register/admin")
-    public ResponseEntity<Map<String, Object>> registerAdmin(@RequestBody Map<String, String> payload) {
-        
-        User user = new User();
-        user.setUsername(payload.get("username"));
-        user.setPassword(payload.get("password"));
-        user.setEmail(payload.get("email"));
-        user.setRole("ROLE_ADMIN");
-
-        Customer customer = new Customer();
-        customer.setFirstName(payload.get("firstName"));
-        customer.setLastName(payload.get("lastName"));
-        customer.setPhone(payload.get("phone"));
-        customer.setAddress(payload.get("address"));
-        
-        CustomerRegistrationRequest request = new CustomerRegistrationRequest();
-        request.setUser(user);
-        request.setCustomer(customer);
-
-        Customer registeredCustomer = authService.registerCustomer(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-            .body(Map.of("message", "Admin registered successfully", "data", registeredCustomer));
-    }
-
+    // API 2: PUBLIC - Login
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> loginRequest) {
-        String username = loginRequest.get("username");
-        String password = loginRequest.get("password");
+    public Map<String, Object> login(@Valid @RequestBody LoginRequestDto loginRequest) {
+        String username = loginRequest.getUsername();
+        String password = loginRequest.getPassword();
         
         System.out.println("AuthController.login() - Login attempt for username: " + username);
         

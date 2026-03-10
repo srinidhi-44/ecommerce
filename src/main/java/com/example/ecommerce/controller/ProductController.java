@@ -18,18 +18,14 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
+    // API 3: PUBLIC - List all products
     @GetMapping
     public ResponseEntity<Map<String, Object>> getAllProducts() {
         List<Product> products = productService.getAllProducts();
         return ResponseEntity.ok(Map.of("message", "Products retrieved", "count", products.size(), "data", products));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getProductById(@PathVariable Long id) {
-        Product product = productService.getProductById(id);
-        return ResponseEntity.ok(Map.of("message", "Product retrieved", "data", product));
-    }
-
+    // API 4: ADMIN - Add product
     @PostMapping
     public ResponseEntity<Map<String, Object>> createProduct(@RequestBody Product product) {
         Product createdProduct = productService.createProduct(product);
@@ -37,9 +33,12 @@ public class ProductController {
             .body(Map.of("message", "Product created successfully", "data", createdProduct));
     }
 
+    // API 5: ADMIN - Delete product (soft delete)
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-        return ResponseEntity.ok(Map.of("message", "Product deleted successfully"));
+        Product product = productService.getProductById(id);
+        // Soft delete - mark as inactive instead of actually deleting
+        productService.deactivateProduct(id);
+        return ResponseEntity.ok(Map.of("message", "Product deactivated successfully"));
     }
 }
