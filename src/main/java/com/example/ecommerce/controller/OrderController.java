@@ -1,3 +1,4 @@
+
 package com.example.ecommerce.controller;
 
 import com.example.ecommerce.model.Customer;
@@ -33,7 +34,8 @@ public class OrderController {
         return customerService.getCustomerByUsername(username);
     }
 
-    @PostMapping("/create")
+    // API 9: USER - Create order from cart
+    @PostMapping
     public ResponseEntity<Map<String, Object>> createOrder(@RequestHeader("Authorization") String token) {
         Customer customer = getAuthenticatedCustomer(token);
         Order createdOrder = orderService.createOrderFromCart(customer);
@@ -42,6 +44,7 @@ public class OrderController {
             .body(Map.of("message", "Order created successfully", "data", createdOrder));
     }
 
+    // API 10: USER - Get my orders
     @GetMapping
     public ResponseEntity<Map<String, Object>> getMyOrders(@RequestHeader("Authorization") String token) {
         Customer customer = getAuthenticatedCustomer(token);
